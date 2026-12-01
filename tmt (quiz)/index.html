@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QUIZ DUEL — Cerdas Cermat 2 Pemain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Fruktur&family=Kavoon&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== HALAMAN AWAL ==================== -->
+    <section id="start-screen" class="screen screen--active" aria-labelledby="app-title">
+      <header class="start-header">
+        <div class="sound-bar">
+          <button type="button" id="sound-toggle-start" class="pill-btn pill-btn--compact sound-btn" aria-pressed="false">
+            <span class="sound-icon" aria-hidden="true"></span>
+            <span class="sound-label">Suara: Aktif</span>
+          </button>
+        </div>
+        <h1 id="app-title" class="brand-title">QUIZ DUEL</h1>
+        <p class="brand-subtitle">Cerdas Cermat Bergantian Dua Pemain Dalam Satu Perangkat</p>
+      </header>
+
+      <main class="start-panel">
+        <form id="setup-form" class="setup-form" novalidate>
+          <div class="player-inputs-grid">
+            <div class="field-group">
+              <label for="player1-input" class="field-label">Pemain 1 (Giliran Pertama)</label>
+              <input
+                type="text"
+                id="player1-input"
+                class="pill-input"
+                name="player1"
+                maxlength="20"
+                placeholder="Masukkan nama Pemain 1"
+                autocomplete="off"
+                required
+              >
+            </div>
+
+            <div class="field-group">
+              <label for="player2-input" class="field-label">Pemain 2 (Giliran Kedua)</label>
+              <input
+                type="text"
+                id="player2-input"
+                class="pill-input"
+                name="player2"
+                maxlength="20"
+                placeholder="Masukkan nama Pemain 2"
+                autocomplete="off"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="options-grid">
+            <div class="field-group">
+              <label for="category-select" class="field-label">Kategori Soal</label>
+              <select id="category-select" class="pill-select" name="category">
+                <option value="Semua">Semua Kategori</option>
+                <option value="DKV">DKV</option>
+                <option value="Pengetahuan Umum">Pengetahuan Umum</option>
+                <option value="Teknologi">Teknologi</option>
+                <option value="Seni dan Kreativitas">Seni dan Kreativitas</option>
+                <option value="Sejarah">Sejarah</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="difficulty-select" class="field-label">Tingkat Kesulitan</label>
+              <select id="difficulty-select" class="pill-select" name="difficulty">
+                <option value="Semua">Semua Kesulitan</option>
+                <option value="Mudah">Mudah</option>
+                <option value="Sedang">Sedang</option>
+                <option value="Sulit">Sulit</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="count-select" class="field-label">Jumlah Soal</label>
+              <select id="count-select" class="pill-select" name="count">
+                <option value="6">6 Soal (3 / Pemain)</option>
+                <option value="8">8 Soal (4 / Pemain)</option>
+                <option value="10" selected>10 Soal (5 / Pemain)</option>
+                <option value="12">12 Soal (6 / Pemain)</option>
+                <option value="16">16 Soal (8 / Pemain)</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="pool-availability" class="pool-info" aria-live="polite"></p>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+
+          <div class="rules-strip">
+            <span class="rule-badge">15 Detik / Soal</span>
+            <span class="rule-badge">Benar: +100 Poin</span>
+            <span class="rule-badge">Bonus Cepat: Maks +50</span>
+            <span class="rule-badge">Giliran Bergantian</span>
+          </div>
+
+          <div class="start-actions">
+            <button type="submit" id="start-btn" class="pill-btn pill-btn--primary">
+              MULAI DUEL
+            </button>
+          </div>
+        </form>
+      </main>
+    </section>
+
+    <!-- ==================== HALAMAN PERMAINAN ==================== -->
+    <section id="game-screen" class="screen" aria-label="Arena Permainan Quiz Duel" hidden>
+      <div class="game-layout">
+        <!-- Kolom Kiri: Kartu Soal -> Tombol Jawaban 2x2 -> Papan Score -->
+        <div class="game-left-col">
+          <!-- Kartu Soal (Persegi panjang biru tua dengan border biru royal) -->
+          <article id="question-card" class="question-card" aria-live="polite">
+            <div class="question-card-inner">
+              <header class="question-meta">
+                <div class="meta-tags">
+                  <span id="question-number" class="meta-chip">Soal 1 / 10</span>
+                  <span id="question-category" class="meta-chip meta-chip--outline">DKV</span>
+                  <span id="question-difficulty" class="meta-chip meta-chip--outline">Mudah</span>
+                </div>
+                <div id="turn-indicator" class="turn-pill">
+                  <span class="turn-dot" aria-hidden="true"></span>
+                  <span id="turn-player-name">Giliran: Pemain 1</span>
+                </div>
+              </header>
+
+              <div class="question-body">
+                <h2 id="question-text" class="question-text">Memuat pertanyaan...</h2>
+              </div>
+
+              <div id="answer-feedback" class="answer-feedback" aria-live="assertive" hidden>
+                <span id="feedback-text"></span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tombol Jawaban 2x2 Kapsul -->
+          <div id="answers-grid" class="answers-grid" role="group" aria-label="Pilihan Jawaban">
+            <button type="button" class="answer-btn" data-option="A">
+              <span class="answer-key">A</span>
+              <span class="answer-text">Opsi A</span>
+              <span class="answer-status-icon" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="answer-btn" data-option="B">
+              <span class="answer-key">B</span>
+              <span class="answer-text">Opsi B</span>
+              <span class="answer-status-icon" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="answer-btn" data-option="C">
+              <span class="answer-key">C</span>
+              <span class="answer-text">Opsi C</span>
+              <span class="answer-status-icon" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="answer-btn" data-option="D">
+              <span class="answer-key">D</span>
+              <span class="answer-text">Opsi D</span>
+              <span class="answer-status-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <!-- Papan Score Biru Royal -->
+          <section id="score-board" class="score-board" aria-label="Papan Skor">
+            <h2 class="score-board-title">SKOR</h2>
+            <div class="score-players">
+              <div id="player1-score-card" class="player-score-card player-score-card--active">
+                <div class="player-score-header">
+                  <span id="p1-board-name" class="player-board-name">Pemain 1</span>
+                  <span id="p1-turn-tag" class="player-turn-tag">GILIRAN</span>
+                </div>
+                <div id="p1-board-score" class="player-board-score">0</div>
+                <div id="p1-board-stats" class="player-board-sub">Benar: 0</div>
+              </div>
+
+              <div id="player2-score-card" class="player-score-card">
+                <div class="player-score-header">
+                  <span id="p2-board-name" class="player-board-name">Pemain 2</span>
+                  <span id="p2-turn-tag" class="player-turn-tag">GILIRAN</span>
+                </div>
+                <div id="p2-board-score" class="player-board-score">0</div>
+                <div id="p2-board-stats" class="player-board-sub">Benar: 0</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Kolom Kanan: Timer Lingkaran Putih (Jam) + Kontrol Utilitas -->
+        <aside class="game-right-col" aria-label="Timer dan Kontrol">
+          <div id="timer-clock" class="timer-clock" role="timer" aria-live="off" aria-label="Sisa waktu">
+            <svg class="timer-svg" viewBox="0 0 220 220" aria-hidden="true">
+              <!-- Ring dasar jam -->
+              <circle class="timer-ring-bg" cx="110" cy="110" r="96"></circle>
+              <!-- Progress arc berputar -->
+              <circle id="timer-progress-ring" class="timer-ring-progress" cx="110" cy="110" r="96"></circle>
+              <!-- Tanda strip jam 12 titik -->
+              <g class="timer-ticks">
+                <line x1="110" y1="20" x2="110" y2="31" />
+                <line x1="155" y1="32" x2="149" y2="41" />
+                <line x1="188" y1="65" x2="179" y2="71" />
+                <line x1="200" y1="110" x2="189" y2="110" />
+                <line x1="188" y1="155" x2="179" y2="149" />
+                <line x1="155" y1="188" x2="149" y2="179" />
+                <line x1="110" y1="200" x2="110" y2="189" />
+                <line x1="65" y1="188" x2="71" y2="179" />
+                <line x1="32" y1="155" x2="41" y2="149" />
+                <line x1="20" y1="110" x2="31" y2="110" />
+                <line x1="32" y1="65" x2="41" y2="71" />
+                <line x1="65" y1="32" x2="71" y2="41" />
+              </g>
+              <!-- Jarum penunjuk jam -->
+              <line id="timer-hand" class="timer-hand" x1="110" y1="110" x2="110" y2="36"></line>
+              <circle class="timer-center-pin" cx="110" cy="110" r="5"></circle>
+            </svg>
+            <div class="timer-readout">
+              <span id="timer-value" class="timer-value">15</span>
+              <span class="timer-unit">DETIK</span>
+            </div>
+          </div>
+
+          <div class="game-side-controls">
+            <div id="next-turn-box" class="next-turn-box">
+              <span class="next-turn-label">Berikutnya</span>
+              <strong id="next-player-name" class="next-turn-name">Pemain 2</strong>
+            </div>
+
+            <button type="button" id="sound-toggle-game" class="pill-btn pill-btn--compact sound-btn" aria-pressed="false">
+              <span class="sound-icon" aria-hidden="true"></span>
+              <span class="sound-label">Suara: Aktif</span>
+            </button>
+
+            <button type="button" id="quit-btn" class="pill-btn pill-btn--compact pill-btn--subtle">
+              Keluar ke Menu
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== LAYAR PEMENANG & HASIL AKHIR ==================== -->
+    <section id="result-screen" class="screen" aria-labelledby="winner-heading" hidden>
+      <div class="result-container">
+        <!-- Panel Pemenang / Seri -->
+        <header id="winner-panel" class="winner-panel">
+          <div id="winner-emblem" class="winner-emblem" aria-hidden="true">
+            <!-- SVG Piala / Mahkota Kemenangan -->
+            <svg class="emblem-svg emblem-trophy" viewBox="0 0 100 100">
+              <path d="M28 18 H72 V42 C72 56 62 66 50 68 C38 66 28 56 28 42 Z" />
+              <path d="M28 24 H14 C14 40 20 48 28 48" />
+              <path d="M72 24 H86 C86 40 80 48 72 48" />
+              <line x1="50" y1="68" x2="50" y2="82" />
+              <rect x="34" y="82" width="32" height="8" rx="3" />
+              <polygon points="50,27 53,35 61,35 55,40 57,48 50,43 43,48 45,40 39,35 47,35" />
+            </svg>
+            <!-- SVG Seri / Seimbang -->
+            <svg class="emblem-svg emblem-tie" viewBox="0 0 100 100">
+              <circle cx="34" cy="48" r="18" />
+              <circle cx="66" cy="48" r="18" />
+              <path d="M50 18 L54 28 L64 28 L56 34 L59 44 L50 38 L41 44 L44 34 L36 28 L46 28 Z" />
+              <line x1="22" y1="78" x2="78" y2="78" />
+            </svg>
+          </div>
+
+          <h1 id="winner-heading" class="winner-heading">PEMENANG</h1>
+          <p id="winner-name" class="winner-name">Pemain 1</p>
+          <p id="winner-score-summary" class="winner-score-summary">Total Skor: 0 Poin</p>
+        </header>
+
+        <!-- Rekap Hasil Akhir Kedua Pemain -->
+        <section class="recap-section" aria-label="Rekap Hasil Akhir">
+          <h2 class="recap-title">HASIL AKHIR DUEL</h2>
+          <div class="recap-grid">
+            <article id="recap-p1" class="recap-card">
+              <header class="recap-card-header">
+                <h3 id="recap-p1-name" class="recap-player-name">Pemain 1</h3>
+                <span id="recap-p1-status" class="recap-status">MENANG</span>
+              </header>
+              <div class="recap-total-row">
+                <span class="recap-total-label">Total Skor</span>
+                <strong id="recap-p1-score" class="recap-total-value">0</strong>
+              </div>
+              <dl class="recap-stats">
+                <div class="recap-stat-row">
+                  <dt>Jawaban Benar</dt>
+                  <dd id="recap-p1-correct">0</dd>
+                </div>
+                <div class="recap-stat-row">
+                  <dt>Jawaban Salah</dt>
+                  <dd id="recap-p1-wrong">0</dd>
+                </div>
+                <div class="recap-stat-row">
+                  <dt>Tidak Dijawab</dt>
+                  <dd id="recap-p1-unanswered">0</dd>
+                </div>
+                <div class="recap-stat-row">
+                  <dt>Bonus Kecepatan</dt>
+                  <dd id="recap-p1-bonus">+0</dd>
+                </div>
+              </dl>
+            </article>
+
+            <article id="recap-p2" class="recap-card">
+              <header class="recap-card-header">
+                <h3 id="recap-p2-name" class="recap-player-name">Pemain 2</h3>
+                <span id="recap-p2-status" class="recap-status">KALAH</span>
+              </header>
+              <div class="recap-total-row">
+                <span class="recap-total-label">Total Skor</span>
+                <strong id="recap-p2-score" class="recap-total-value">0</strong>
+              </div>
+              <dl class="recap-stats">
+                <div class="recap-stat-row">
+                  <dt>Jawaban Benar</dt>
+                  <dd id="recap-p2-correct">0</dd>
+                </div>
+                <div class="recap-stat-row">
+                  <dt>Jawaban Salah</dt>
+                  <dd id="recap-p2-wrong">0</dd>
+                </div>
+                <div class="recap-stat-row">
+                  <dt>Tidak Dijawab</dt>
+                  <dd id="recap-p2-unanswered">0</dd>
+                </div>
+                <div class="recap-stat-row">
+                  <dt>Bonus Kecepatan</dt>
+                  <dd id="recap-p2-bonus">+0</dd>
+                </div>
+              </dl>
+            </article>
+          </div>
+        </section>
+
+        <div class="result-actions">
+          <button type="button" id="play-again-btn" class="pill-btn pill-btn--primary">
+            MAIN LAGI
+          </button>
+          <button type="button" id="back-menu-btn" class="pill-btn">
+            KEMBALI KE MENU
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

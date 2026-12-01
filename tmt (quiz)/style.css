@@ -1,0 +1,1169 @@
+/* ==========================================================================
+   QUIZ DUEL — Stylesheet
+   Palet Utama:
+   - Hitam   : #000000
+   - Biru Tua: #01318A
+   - Biru Royal: #27418C
+   - Putih   : #FFFFFF
+   Tipografi: Fruktur / Kavoon (Display Vintage Tebal) + Fredoka (Body Jelas)
+   ========================================================================== */
+
+:root {
+  --bg-black: #000000;
+  --royal-blue: #27418C;
+  --royal-blue-hover: #3151AD;
+  --deep-blue: #01318A;
+  --white: #FFFFFF;
+  --white-soft: rgba(255, 255, 255, 0.84);
+  --white-muted: rgba(255, 255, 255, 0.65);
+
+  --correct-bg: #15803D;
+  --correct-ring: #86EFAC;
+  --wrong-bg: #B91C1C;
+  --wrong-ring: #FCA5A5;
+  --urgent-accent: #DC2626;
+
+  --font-display: 'Fruktur', 'Kavoon', 'Cooper Black', 'Bookman Old Style', Georgia, serif;
+  --font-body: 'Fredoka', 'Trebuchet MS', Georgia, sans-serif;
+
+  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.75);
+  --shadow-pill: 0 6px 16px rgba(0, 0, 0, 0.6);
+  --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-black);
+  color: var(--white);
+  font-family: var(--font-body);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: var(--royal-blue);
+  color: var(--white);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-black);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--royal-blue);
+  border: 2px solid var(--bg-black);
+  border-radius: 999px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.app-shell {
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--bg-black);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 2.5vw, 32px);
+}
+
+.screen {
+  width: 100%;
+  max-width: 1120px;
+}
+
+.screen--active {
+  animation: screenFadeIn 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes screenFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==================== KOMPONEN TOMBOL KAPSUL ==================== */
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 30px;
+  border-radius: 999px;
+  border: 3px solid var(--white);
+  background-color: var(--royal-blue);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: var(--shadow-pill);
+  transition: transform var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.pill-btn:hover:not(:disabled) {
+  background-color: var(--royal-blue-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(39, 65, 140, 0.45);
+}
+
+.pill-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.pill-btn:focus-visible,
+.answer-btn:focus-visible,
+.pill-input:focus-visible,
+.pill-select:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 4px;
+}
+
+.pill-btn--primary {
+  min-width: 220px;
+  min-height: 58px;
+  font-size: 1.45rem;
+  background-color: var(--royal-blue);
+}
+
+.pill-btn--compact {
+  min-height: 42px;
+  padding: 8px 18px;
+  border-width: 2px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+}
+
+.pill-btn--subtle {
+  background-color: var(--deep-blue);
+}
+
+/* Ikon Suara berbasis CSS SVG mask/background */
+.sound-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z'/%3E%3C/svg%3E");
+}
+
+.sound-btn--muted .sound-icon {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z'/%3E%3C/svg%3E");
+}
+
+/* ==================== HALAMAN AWAL ==================== */
+.start-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.sound-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.brand-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7vw, 5.2rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: 0.04em;
+  color: var(--white);
+  text-shadow: 0 5px 0 var(--royal-blue), 0 10px 24px rgba(39, 65, 140, 0.55);
+}
+
+.brand-subtitle {
+  margin: 10px auto 0;
+  max-width: 60ch;
+  font-size: clamp(1rem, 1.8vw, 1.15rem);
+  font-weight: 600;
+  color: var(--white-soft);
+}
+
+/* Panel Setup mengikuti konsep Kartu Soal (border #27418C, isi #01318A) */
+.start-panel {
+  max-width: 820px;
+  margin: 0 auto;
+  background-color: var(--royal-blue);
+  padding: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.setup-form {
+  background-color: var(--deep-blue);
+  border: 2px solid rgba(0, 0, 0, 0.45);
+  padding: clamp(20px, 3vw, 34px);
+}
+
+.player-inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  color: var(--white);
+}
+
+.pill-input,
+.pill-select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 3px solid var(--white);
+  background-color: var(--royal-blue);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.pill-input::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.pill-input:hover,
+.pill-select:hover {
+  background-color: var(--royal-blue-hover);
+}
+
+.pill-select {
+  cursor: pointer;
+}
+
+.pill-select option {
+  background-color: var(--deep-blue);
+  color: var(--white);
+}
+
+.pool-info {
+  margin: 4px 0 14px;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--white-soft);
+}
+
+.form-error {
+  margin: 0 0 14px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 2px solid var(--white);
+  background-color: var(--wrong-bg);
+  color: var(--white);
+  text-align: center;
+  font-weight: 700;
+}
+
+.rules-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.rule-badge {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  background-color: var(--bg-black);
+  color: var(--white);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.start-actions {
+  display: flex;
+  justify-content: center;
+}
+
+/* ==================== HALAMAN PERMAINAN (REFERENSI UTAMA) ==================== */
+.game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(240px, 0.95fr);
+  gap: clamp(18px, 2.8vw, 36px);
+  align-items: start;
+}
+
+.game-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* 1. Kartu Soal: Persegi panjang biru tua (#01318A) dengan border biru royal (#27418C) */
+.question-card {
+  background-color: var(--royal-blue);
+  padding: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.question-card-inner {
+  background-color: var(--deep-blue);
+  border: 2px solid rgba(0, 0, 0, 0.45);
+  padding: clamp(18px, 2.5vw, 26px);
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.question-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.meta-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta-chip {
+  padding: 5px 13px;
+  border-radius: 999px;
+  background-color: var(--royal-blue);
+  border: 2px solid var(--white);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+}
+
+.meta-chip--outline {
+  background-color: var(--bg-black);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.turn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background-color: var(--white);
+  color: var(--deep-blue);
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  letter-spacing: 0.02em;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.turn-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--royal-blue);
+  animation: pulseDot 1.2s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.65;
+  }
+}
+
+.question-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.question-text {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--white);
+}
+
+.answer-feedback {
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 2px solid var(--white);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: center;
+  animation: screenFadeIn 180ms ease-out;
+}
+
+.answer-feedback--correct {
+  background-color: var(--correct-bg);
+  color: var(--white);
+}
+
+.answer-feedback--wrong,
+.answer-feedback--timeout {
+  background-color: var(--wrong-bg);
+  color: var(--white);
+}
+
+/* 2. Tombol Jawaban: 2 kolom x 2 baris, kapsul biru royal, outline putih */
+.answers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.answer-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 3px solid var(--white);
+  background-color: var(--royal-blue);
+  color: var(--white);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-pill);
+  transition: transform var(--transition-fast), background-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.answer-btn:hover:not(:disabled) {
+  background-color: var(--royal-blue-hover);
+  transform: translateY(-2px);
+}
+
+.answer-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.answer-btn:disabled {
+  cursor: default;
+}
+
+.answer-key {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--white);
+  background-color: var(--deep-blue);
+  color: var(--white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+.answer-text {
+  flex: 1;
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.answer-status-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: none;
+  background-color: var(--white);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.answer-btn--correct {
+  background-color: var(--correct-bg);
+  border-color: var(--white);
+}
+
+.answer-btn--correct .answer-key {
+  background-color: var(--white);
+  color: var(--correct-bg);
+}
+
+.answer-btn--correct .answer-status-icon {
+  display: inline-block;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+}
+
+.answer-btn--wrong {
+  background-color: var(--wrong-bg);
+  border-color: var(--white);
+}
+
+.answer-btn--wrong .answer-key {
+  background-color: var(--white);
+  color: var(--wrong-bg);
+}
+
+.answer-btn--wrong .answer-status-icon {
+  display: inline-block;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E");
+}
+
+.answer-btn--dimmed {
+  opacity: 0.52;
+}
+
+/* 3. Papan Score: Panel persegi panjang biru royal (#27418C) di bawah tombol */
+.score-board {
+  background-color: var(--royal-blue);
+  padding: 18px 22px 22px;
+  box-shadow: var(--shadow-card);
+}
+
+.score-board-title {
+  margin: 0 0 14px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  color: var(--white);
+}
+
+.score-players {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.player-score-card {
+  background-color: var(--deep-blue);
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  padding: 14px 18px;
+  transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.player-score-card--active {
+  border-color: var(--white);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.player-score-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.player-board-name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--white);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-turn-tag {
+  visibility: hidden;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: var(--white);
+  color: var(--deep-blue);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.player-score-card--active .player-turn-tag {
+  visibility: visible;
+}
+
+.player-board-score {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  line-height: 1.05;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+
+.player-board-sub {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--white-soft);
+}
+
+/* ==================== KOLOM KANAN: TIMER JAM LINGKARAN PUTIH ==================== */
+.game-right-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding-top: 6px;
+}
+
+.timer-clock {
+  position: relative;
+  width: clamp(180px, 20vw, 224px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--white);
+  border: 6px solid var(--royal-blue);
+  box-shadow: 0 0 0 3px var(--white), 0 14px 32px rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.timer-ring-bg {
+  fill: none;
+  stroke: rgba(1, 49, 138, 0.14);
+  stroke-width: 8;
+}
+
+.timer-ring-progress {
+  fill: none;
+  stroke: var(--royal-blue);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 110px 110px;
+  stroke-dasharray: 603.19;
+  stroke-dashoffset: 0;
+  transition: stroke 200ms ease;
+}
+
+.timer-ticks line {
+  stroke: var(--bg-black);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+.timer-hand {
+  stroke: var(--royal-blue);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.25;
+  transform-origin: 110px 110px;
+}
+
+.timer-center-pin {
+  fill: var(--royal-blue);
+  opacity: 0.28;
+}
+
+.timer-readout {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.timer-value {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 4.8vw, 3.85rem);
+  color: var(--bg-black);
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-unit {
+  margin-top: 2px;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--bg-black);
+}
+
+.timer-clock--urgent {
+  border-color: var(--urgent-accent);
+  animation: clockPulse 0.75s ease-in-out infinite;
+}
+
+.timer-clock--urgent .timer-ring-progress {
+  stroke: var(--urgent-accent);
+}
+
+.timer-clock--urgent .timer-value {
+  color: var(--urgent-accent);
+}
+
+@keyframes clockPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+.game-side-controls {
+  width: 100%;
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.next-turn-box {
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--royal-blue);
+  background-color: var(--deep-blue);
+  text-align: center;
+}
+
+.next-turn-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--white-soft);
+}
+
+.next-turn-name {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--white);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==================== LAYAR PEMENANG & HASIL AKHIR ==================== */
+.result-container {
+  max-width: 880px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.winner-panel {
+  background-color: var(--royal-blue);
+  border: 4px solid var(--white);
+  padding: clamp(24px, 4vw, 38px) 24px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.winner-emblem {
+  width: 82px;
+  height: 82px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background-color: var(--deep-blue);
+  border: 3px solid var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.emblem-svg {
+  width: 48px;
+  height: 48px;
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.emblem-tie {
+  display: none;
+}
+
+.winner-panel--tie .emblem-trophy {
+  display: none;
+}
+
+.winner-panel--tie .emblem-tie {
+  display: block;
+}
+
+.winner-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+  color: var(--white);
+}
+
+.winner-name {
+  margin: 10px 0 4px;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+  color: var(--white);
+}
+
+.winner-score-summary {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--white-soft);
+}
+
+.recap-section {
+  background-color: var(--deep-blue);
+  border: 4px solid var(--royal-blue);
+  padding: clamp(18px, 3vw, 28px);
+  box-shadow: var(--shadow-card);
+}
+
+.recap-title {
+  margin: 0 0 18px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--white);
+}
+
+.recap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.recap-card {
+  background-color: var(--bg-black);
+  border: 3px solid var(--royal-blue);
+  padding: 18px 20px;
+}
+
+.recap-card--winner {
+  border-color: var(--white);
+}
+
+.recap-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.recap-player-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--white);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recap-status {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--white);
+  background-color: var(--royal-blue);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.recap-status--winner {
+  background-color: var(--white);
+  color: var(--deep-blue);
+}
+
+.recap-status--loser {
+  background-color: var(--deep-blue);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: var(--white-soft);
+}
+
+.recap-total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  background-color: var(--royal-blue);
+}
+
+.recap-total-label {
+  font-weight: 700;
+  color: var(--white-soft);
+}
+
+.recap-total-value {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+
+.recap-stats {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recap-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(39, 65, 140, 0.55);
+  font-size: 0.96rem;
+}
+
+.recap-stat-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.recap-stat-row dt {
+  color: var(--white-soft);
+  font-weight: 500;
+}
+
+.recap-stat-row dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+/* ==================== RESPONSIVE: TABLET & HP ==================== */
+@media (max-width: 900px) {
+  .game-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  /* Susun ulang di layar tablet: Timer & kontrol ditaruh di bar atas agar nyaman dilihat saat membaca soal */
+  .game-right-col {
+    order: -1;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0;
+    gap: 16px;
+    background-color: var(--deep-blue);
+    border: 3px solid var(--royal-blue);
+    padding: 12px 16px;
+  }
+
+  .timer-clock {
+    width: 112px;
+    border-width: 4px;
+    flex-shrink: 0;
+  }
+
+  .timer-value {
+    font-size: 2.2rem;
+  }
+
+  .timer-unit {
+    font-size: 0.65rem;
+  }
+
+  .game-side-controls {
+    max-width: none;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .next-turn-box {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    padding: 8px 14px;
+  }
+
+  .options-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 12px;
+    justify-content: flex-start;
+  }
+
+  .player-inputs-grid,
+  .options-grid,
+  .recap-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .question-card {
+    padding: 8px;
+  }
+
+  .question-card-inner {
+    min-height: 150px;
+    padding: 16px;
+  }
+
+  .question-meta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .turn-pill {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Pada HP kecil, tombol jawaban 1 kolom agar teks mudah dibaca dan nyaman disentuh */
+  .answers-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .answer-btn {
+    min-height: 58px;
+    padding: 10px 16px;
+  }
+
+  .game-right-col {
+    padding: 10px 12px;
+    gap: 12px;
+  }
+
+  .timer-clock {
+    width: 92px;
+  }
+
+  .timer-value {
+    font-size: 1.85rem;
+  }
+
+  .game-side-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .score-board {
+    padding: 14px;
+  }
+
+  .score-players {
+    gap: 10px;
+  }
+
+  .player-score-card {
+    padding: 10px 12px;
+  }
+
+  .player-board-name {
+    font-size: 0.98rem;
+  }
+
+  .result-actions {
+    flex-direction: column;
+  }
+
+  .result-actions .pill-btn {
+    width: 100%;
+  }
+}
