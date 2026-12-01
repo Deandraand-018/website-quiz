@@ -1,2 +1,2 @@
 # website-quiz
-Website bermain quiz
+Website bermain quiz.
